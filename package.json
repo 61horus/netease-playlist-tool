@@ -1,0 +1,21 @@
+{
+  "name": "netease-playlist-tool",
+  "version": "0.1.0",
+  "description": "网易云歌单智能分类工具",
+  "private": true,
+  "scripts": {
+    "start": "node src/index.js",
+    "resume": "node src/index.js --resume",
+    "fetch": "node src/phase2-fetch.js",
+    "classify": "node src/phase3-classify.js",
+    "serve": "node src/server.js",
+    "test": "node --test tests/classifier.test.js"
+  },
+  "dependencies": {
+    "@neteasecloudmusicapienhanced/api": "^4.36.1",
+    "axios": "^1.7.0",
+    "express": "^4.21.0",
+    "open": "^10.2.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
