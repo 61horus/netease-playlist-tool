@@ -62,18 +62,22 @@ class NeteaseAPI {
 
   // ========== HTTP helpers ==========
 
-  /** 所有请求：cookie 通过 URL 参数传递（与 test-phase1.js 一致） */
+  /** cookie 放 body 而非 URL param（避免长 cookie 被二次编码导致 502） */
   async _get(route, params = {}) {
-    const res = await axios.get(`${NETEASE_API_BASE}${route}`, {
-      params: { ...params, cookie: this.cookie || "", timestamp: Date.now() },
-      timeout: 15000,
-    });
+    const qs = Object.entries({ ...params, timestamp: Date.now() })
+      .map(([k, v]) => k + "=" + encodeURIComponent(v))
+      .join("&");
+    const url = `${NETEASE_API_BASE}${route}?${qs}&cookie=${encodeURIComponent(this.cookie || "")}`;
+    const res = await axios.get(url, { timeout: 15000 });
     return res.data;
   }
 
   async _post(route, data = {}, params = {}) {
-    const res = await axios.post(`${NETEASE_API_BASE}${route}`, data, {
-      params: { ...params, cookie: this.cookie || "", timestamp: Date.now() },
+    const parts = Object.entries(data).map(([k, v]) => encodeURIComponent(k) + "=" + encodeURIComponent(v));
+    parts.push("cookie=" + encodeURIComponent(this.cookie || ""));
+    parts.push("timestamp=" + Date.now());
+    const body = parts.join("&");
+    const res = await axios.post(`${NETEASE_API_BASE}${route}`, body, {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       timeout: 15000,
     });
@@ -184,22 +188,33 @@ class NeteaseAPI {
     return this._get("/user/account");
   }
 
-  // ========== 歌单操作 ==========
+  // ========== 歌单操作（全部用 GET + cookie 在 URL，与 Phase 1 验证一致）==========
+
+  _apiUrl(route, params = {}) {
+    const qs = Object.entries(params)
+      .filter(([,v]) => v !== undefined && v !== null)
+      .map(([k, v]) => k + "=" + encodeURIComponent(v))
+      .join("&");
+    return `${NETEASE_API_BASE}${route}?cookie=${encodeURIComponent(this.cookie || "")}&${qs}&timestamp=${Date.now()}`;
+  }
 
   async getUserPlaylists() {
     const res = await retry(
-      () => this._post("/user/playlist", { uid: this.uid, limit: 1000, offset: 0, includeVideo: true }),
+      () => axios.get(this._apiUrl("/user/playlist", { uid: this.uid, limit: 1000, offset: 0, includeVideo: true }), { timeout: 15000 }),
       { label: "获取用户歌单" }
     );
-    return res.playlist || res.data?.playlist || [];
+    return res.data?.playlist || [];
   }
 
   async createPlaylist(name) {
-    const res = await retry(
-      () => this._post("/playlist/create", { name }),
-      { label: `创建歌单: ${name}` }
+    const res = await this.withCookieRetry(
+      () => retry(
+        () => axios.get(this._apiUrl("/playlist/create", { name }), { timeout: 10000 }),
+        { label: `创建歌单: ${name}` }
+      ),
+      `创建歌单: ${name}`
     );
-    const id = res.id || res.playlist?.id || res.data?.id;
+    const id = res.data?.playlist?.id || res.data?.id || res.data?.data?.id;
     if (!id) throw new Error(`创建歌单 "${name}" 失败`);
     log(`歌单已创建: "${name}" (id: ${id})`);
     return id;
@@ -207,36 +222,104 @@ class NeteaseAPI {
 
   async deletePlaylist(id) {
     await retry(
-      () => this._post("/playlist/delete", { id: String(id) }),
+      () => axios.get(this._apiUrl("/playlist/delete", { id }), { timeout: 10000 }),
       { label: `删除歌单 ${id}` }
     );
     log(`歌单已删除: ${id}`);
   }
 
   async addTracks(playlistId, trackIds) {
-    await retry(
-      () => this._post("/playlist/track/add", {
-        pid: String(playlistId),
-        ids: trackIds.join(","),
-      }),
-      { label: `添加 ${trackIds.length} 首到歌单 ${playlistId}` }
-    );
+    const BATCH = 300;
+    for (let i = 0; i < trackIds.length; i += BATCH) {
+      const chunk = trackIds.slice(i, i + BATCH);
+      await retry(
+        () => axios.get(this._apiUrl("/playlist/tracks", { op: "add", pid: playlistId, tracks: chunk.join(",") }), { timeout: 30000 }),
+        { label: `添加 ${Math.min(i+BATCH,trackIds.length)}/${trackIds.length}` }
+      );
+      await new Promise(r => setTimeout(r, 2000));
+    }
     log(`${trackIds.length} 首已添加到歌单 ${playlistId}`);
+  }
+
+  // ========== Cookie 维护（参考 SPlayer login_refresh / login_status）==========
+
+  /**
+   * 检查登录状态是否有效。同时返回用户信息。
+   * @returns {{ valid: boolean, profile?: object }}
+   */
+  async checkLoginStatus() {
+    try {
+      const res = await axios.get(this._apiUrl("/login/status"), { timeout: 10000 });
+      const data = res.data?.data || res.data?.body?.data || res.data;
+      return { valid: data?.code === 200 || !!data?.profile, profile: data?.profile || data };
+    } catch (e) {
+      return { valid: false };
+    }
+  }
+
+  /**
+   * 刷新登录 cookie（延长 MUSIC_U 有效期）
+   * @returns {{ ok: boolean, cookie?: string }}
+   */
+  async refreshLogin() {
+    try {
+      const res = await axios.get(this._apiUrl("/login/refresh"), { timeout: 10000 });
+      const newCookie = res.data?.cookie || res.data?.body?.cookie;
+      if (newCookie) {
+        this.cookie = newCookie;
+        this._saveCookie(newCookie);
+        log("Cookie 已刷新", "info");
+        return { ok: true, cookie: newCookie };
+      }
+      return { ok: false };
+    } catch (e) {
+      log(`Cookie 刷新失败: ${e.message}`, "warn");
+      return { ok: false };
+    }
+  }
+
+  /**
+   * 包装写操作——自动处理 cookie 过期。401/301 时尝试刷新 cookie 后重试。
+   */
+  async withCookieRetry(fn, label) {
+    try {
+      return await fn();
+    } catch (e) {
+      const status = e?.response?.status;
+      if (status === 401 || status === 301) {
+        log(`${label} 认证失败，尝试刷新 Cookie...`, "warn");
+        const { ok } = await this.refreshLogin();
+        if (ok) {
+          log(`Cookie 已刷新，重试 ${label}`, "info");
+          return await fn(); // 重试一次
+        }
+        throw new Error(`${label} 失败: Cookie 已过期，请重新登录`);
+      }
+      throw e;
+    }
   }
 
   // ========== 取消红心 ==========
 
   async removeFromLiked(trackIds) {
+    const axios = require("axios");
+    // 走 POST body 传参 + cookie 从 url params 走（与已验证可用的调用方式一致）
     for (const id of trackIds) {
       await retry(
-        () => this._post("/song/like", {
-          id: String(id),
-          like: "false",
-          uid: String(this.uid),
+        () => axios.post(`${NETEASE_API_BASE}/song/like`,
+          `id=${id}&like=false&uid=${this.uid}`,
+          {
+            params: { cookie: this.cookie || "", timestamp: Date.now() },
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            timeout: 15000,
+          }
+        ).then(r => {
+          if (r.data?.code !== 200) throw new Error(`取消红心失败: code=${r.data?.code}`);
+          return r;
         }),
         { label: `取消红心 ${id}` }
       );
-      await sleep(300);
+      await sleep(800);
     }
     log(`已取消红心: ${trackIds.length} 首`);
   }

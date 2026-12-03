@@ -6,8 +6,8 @@
 
 // ========== 网易云 API ==========
 
-const NETEASE_API_BASE = "http://localhost:4000";
-const NETEASE_API_PORT = 4000;
+const NETEASE_API_BASE = "http://localhost:4001";
+const NETEASE_API_PORT = 4001;
 const NETEASE_API_APP = "node_modules/@neteasecloudmusicapienhanced/api/app.js";
 
 // ========== 限频与容错 ==========
@@ -24,7 +24,7 @@ const RATE_LIMIT = {
   /** 触发风控后暂停（毫秒） */
   windControlPause: 5 * 60 * 1000,
   /** 可重试的 HTTP 状态码 */
-  retryOn: [429, 503],
+  retryOn: [429, 502, 503],
 };
 
 // ========== LLM 分类 ==========
@@ -107,7 +107,9 @@ const PATHS = {
 // ========== Express 服务 ==========
 
 const SERVER = {
-  port: 3001,
+  port: 9000,
+  /** 端口被占时自动递增尝试 */
+  portMaxRetry: 10,
   /** 自动打开浏览器 */
   autoOpen: true,
 };

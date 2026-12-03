@@ -41,9 +41,9 @@ async function main() {
   // ====== 完整流程 ======
   const api = new NeteaseAPI();
 
-  // Phase 1: 采集
-  log("Phase 1: 启动 API 服务 + 登录", "info");
-  await api.start();
+  // Phase 1: 启动 API 服务（登录由 Web 界面扫码完成）
+  log("Phase 1: 启动 API 服务", "info");
+  await api.startServer();
 
   if (!fs.existsSync(PATHS.songs)) {
     log("正在获取歌曲...", "info");
@@ -85,11 +85,9 @@ async function main() {
       console.log("\n" + summary + "\n");
     } catch (e) { /* 总结失败不影响主流程 */ }
   } else {
-    log(`${PATHS.results} 已存在，跳过分类。删除此文件可重新分类。`, "info");
+    log(`${PATHS.results} 已存在，跳过分类。\n已有数据，直接启动 Web 界面（如需重新拉取/分类请删除 data/songs.json 和 data/results.json）`, "info");
+    // API 服务留给 Web 界面用，不杀
   }
-
-  // 停止 API 服务（Express 会自己管理）
-  api.stop();
 
   // Phase 3: Web 界面
   startWeb();

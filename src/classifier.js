@@ -321,7 +321,9 @@ class DeepSeekProvider extends BaseProvider {
     const scoreDist = {};
     for (let i = 1; i <= 10; i++) scoreDist[i] = valid.filter(s => s.score === i).length;
 
+    const avg = (valid.reduce((s, r) => s + r.score, 0) / valid.length).toFixed(1);
     const prompt = `你刚帮朋友整理完他的网易云歌单，现在他想让你根据分析结果，用一段话总结一下他的音乐偏好。用轻松、朋友聊天的语气。不要批评或贬低——你是在帮朋友了解自己，不是在评判他的品味。
+注意：${avg >= 7 ? '' : '不要提及均分数字。'}
 
 数据摘要：
 - 共 ${valid.length} 首有效歌曲

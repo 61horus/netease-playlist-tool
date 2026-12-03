@@ -51,12 +51,44 @@ body {
   padding: 12px 20px; border-bottom: 1px solid var(--border);
   background: var(--bg-card); flex-shrink: 0;
 }
+.header-left { display: flex; align-items: center; gap: 12px; }
 .header-title { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.header-user { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+.header-logout { background: none; border: 1px solid var(--border); color: var(--text-secondary); border-radius: var(--radius-sm); padding: 4px 10px; cursor: pointer; font-size: 12px; font-family: var(--font); }
+.header-logout:hover { color: var(--accent); border-color: var(--accent); }
 .theme-toggle {
   background: var(--bg-hover); border: 1px solid var(--border); color: var(--text-primary);
   border-radius: var(--radius-sm); padding: 6px 12px; cursor: pointer; font-size: 14px;
   font-family: var(--font);
 }
+
+/* ========== Login Page ========== */
+.login-page {
+  position: fixed; inset: 0; background: var(--bg-deep); z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity .4s ease;
+}
+.login-page.hide { opacity: 0; pointer-events: none; }
+.login-card {
+  background: var(--bg-card); border-radius: 16px; padding: 48px 40px; text-align: center;
+  border: 1px solid var(--border); width: 340px;
+}
+.login-card h2 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+.login-card .sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 28px; }
+.login-qr-wrap {
+  width: 200px; height: 200px; margin: 0 auto 20px; background: #fff;
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  position: relative; cursor: pointer;
+}
+.login-qr-wrap img { width: 176px; height: 176px; border-radius: 6px; }
+.login-qr-expired {
+  position: absolute; inset: 0; background: rgba(0,0,0,.75); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  color: #fff; font-size: 13px; line-height: 1.5;
+}
+.login-status { font-size: 14px; color: var(--text-secondary); min-height: 20px; }
+.login-status.scanned { color: var(--accent); font-weight: 500; }
+.login-status.success { color: var(--score-high); }
 
 /* ========== Tabs ========== */
 .tabs {
@@ -179,7 +211,33 @@ body {
 }
 .ops-row:hover { background: var(--bg-hover); }
 .ops-checkbox { cursor: pointer; width: 16px; height: 16px; accent-color: var(--accent); }
+.ops-play-btn {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--accent);
+  background: var(--accent); color: #fff; cursor: pointer; font-size: 11px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: all .12s; font-family: var(--font); padding: 0; line-height: 1;
+}
+.ops-play-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: scale(1.08); }
+.ops-play-btn.playing { background: var(--bg-card); color: var(--accent); }
+.ops-play-btn.loading { animation: pulse .8s ease-in-out infinite; }
+.ops-row.playing { background: var(--bg-hover); }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
 .ops-delete { background: none; border: none; color: var(--score-low); cursor: pointer; font-size: 16px; padding: 2px 6px; font-family: var(--font); }
+
+/* ===== Mini Player ===== */
+.mini-player {
+  position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card);
+  border-top: 1px solid var(--border); padding: 10px 20px 14px;
+  z-index: 50; display: flex; flex-direction: column; gap: 6px;
+}
+.mini-info { display: flex; justify-content: space-between; align-items: center; }
+.mini-song { font-size: 14px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-time { font-size: 12px; color: var(--text-secondary); white-space: nowrap; margin-left: 12px; }
+.mini-progress-bar { height: 4px; background: var(--bg-hover); border-radius: 2px; position: relative; cursor: pointer; }
+.mini-progress-bar:hover { height: 6px; }
+.mini-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; width: 0%; transition: width .1s linear; }
+.mini-progress-thumb { position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); display: none; }
+.mini-progress-bar:hover .mini-progress-thumb { display: block; }
 
 .score-ops-footer {
   display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border);
@@ -238,13 +296,18 @@ body {
 /* ========== Stats Tab ========== */
 .stats-layout {
   display: flex; flex-direction: column; align-items: center; height: 100%; width: 100%;
-  overflow-y: auto; padding: 30px 20px; gap: 30px;
+  overflow-y: auto; padding: 30px 20px; gap: 20px;
 }
 .stats-card {
   background: var(--bg-card); border-radius: var(--radius); border: 1px solid var(--border);
-  padding: 24px; width: 100%; max-width: 520px;
+  padding: 24px 28px; width: 100%; max-width: 620px;
 }
 .stats-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 16px; color: var(--text-secondary); }
+.summary-text {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", "KaiTi", "楷体", serif;
+  font-size: 16px; line-height: 2; color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
 .donut-wrap { display: flex; align-items: center; justify-content: center; gap: 24px; }
 .stats-legend { display: flex; flex-direction: column; gap: 6px; }
 .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
@@ -254,15 +317,24 @@ body {
 
 .score-bars { display: flex; flex-direction: column; gap: 8px; }
 .score-bar-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-.score-bar-label { width: 44px; text-align: right; color: var(--text-secondary); }
+.score-bar-label { width: 40px; text-align: right; color: var(--text-secondary); font-family: var(--font-mono); flex-shrink: 0; }
 .score-bar-fill {
   height: 18px; border-radius: 3px; transition: width .5s ease;
   min-width: 2px; background: var(--accent);
 }
 .score-bar-count { color: var(--text-secondary); font-family: var(--font-mono); }
 
+/* ========== Cookie Warning ========== */
+.cookie-warning {
+  position: fixed; top: 0; left: 0; right: 0; background: #e65100; color: #fff;
+  text-align: center; padding: 8px 16px; font-size: 13px; z-index: 300;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.cookie-refresh-btn { background: #fff; color: #e65100; border: none; border-radius: 3px; padding: 3px 10px; cursor: pointer; font-size: 12px; font-family: var(--font); }
+.cookie-close-btn { background: none; border: none; color: #fff; cursor: pointer; font-size: 14px; padding: 0 4px; }
+
 /* ========== Toast ========== */
-.toast-container { position: fixed; top: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+.toast-container { position: fixed; top: 30px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
 .toast {
   padding: 12px 20px; border-radius: var(--radius); font-size: 14px; color: #fff;
   animation: toastIn .3s ease, toastOut .3s ease 2.7s forwards;
@@ -290,19 +362,42 @@ body {
 
 <!-- ===== Header ===== -->
 <div class="header">
-  <div class="header-title">🎵 网易云歌单整理工具</div>
+  <div class="header-left">
+    <div class="header-title">🎵 网易云歌单整理工具</div>
+    <div class="header-user hidden" id="headerUser">
+      <span id="headerNickname"></span>
+      <button class="header-logout" id="headerLogout">退出登录</button>
+    </div>
+  </div>
   <button class="theme-toggle" id="themeToggle">◑ 亮色模式</button>
 </div>
 
+
 <!-- ===== Tabs ===== -->
 <div class="tabs" id="tabs">
-  <button class="tab active" data-tab="scene">场景分类</button>
-  <button class="tab" data-tab="stats">📊 统计总览</button>
+  <button class="tab active" data-tab="stats">📊 统计总览</button>
   <button class="tab" data-tab="ops">⚙ 评分操作</button>
+  <button class="tab" data-tab="scene">场景分类</button>
+</div>
+
+<!-- ===== Login Page ===== -->
+<div class="login-page" id="loginPage">
+  <div class="login-card">
+    <div style="font-size:40px;margin-bottom:4px;">🎵</div>
+    <h2>网易云歌单整理工具</h2>
+    <div class="sub">打开网易云音乐 App 扫码登录</div>
+    <div class="login-qr-wrap" id="loginQrWrap" onclick="refreshQR()">
+      <img id="loginQrImg" src="" alt="" />
+      <div class="login-qr-expired hidden" id="loginQrExpired">
+        二维码已过期<br>点击刷新
+      </div>
+    </div>
+    <div class="login-status" id="loginStatus">正在获取二维码…</div>
+  </div>
 </div>
 
 <!-- ===== Main ===== -->
-<div class="main" id="main">
+<div class="main hidden" id="main">
 
 <!-- === Scene Tab === -->
 <div class="scene-layout" id="tab-scene">
@@ -332,17 +427,21 @@ body {
 
 <!-- === Stats Tab === -->
 <div class="stats-layout hidden" id="tab-stats">
+  <div class="stats-card" id="summaryCard">
+    <h3>🎧 音乐偏好</h3>
+    <div class="summary-text" id="summaryText">同步数据后自动生成音乐偏好总结</div>
+  </div>
+  <div class="stats-card">
+    <h3>评分分布</h3>
+    <div class="score-bars" id="scoreBars"></div>
+    <div style="margin-top:12px;font-size:13px;color:var(--text-secondary);" id="statsSummary"></div>
+  </div>
   <div class="stats-card">
     <h3>场景分布</h3>
     <div class="donut-wrap">
       <canvas id="donutCanvas" width="200" height="200"></canvas>
       <div class="stats-legend" id="donutLegend"></div>
     </div>
-  </div>
-  <div class="stats-card">
-    <h3>评分分布</h3>
-    <div class="score-bars" id="scoreBars"></div>
-    <div style="margin-top:12px;font-size:13px;color:var(--text-secondary);" id="statsSummary"></div>
   </div>
 </div>
 
@@ -364,7 +463,29 @@ body {
 
 </div>
 
+<!-- ===== Audio ===== -->
+<audio id="audioPlayer" style="display:none" preload="none"></audio>
+
+<!-- ===== Mini Player ===== -->
+<div class="mini-player hidden" id="miniPlayer">
+  <div class="mini-info">
+    <div class="mini-song" id="miniSongInfo"></div>
+    <div class="mini-time"><span id="miniCurrent">0:00</span> / <span id="miniTotal">0:00</span></div>
+  </div>
+  <div class="mini-progress-bar" id="miniProgressBar" onmousedown="seekStart(event)" onmousemove="seekMove(event)" onmouseup="seekEnd()" ontouchstart="seekStart(event)" ontouchmove="seekMove(event)" ontouchend="seekEnd()">
+    <div class="mini-progress-fill" id="miniProgress"></div>
+    <div class="mini-progress-thumb" id="miniThumb"></div>
+  </div>
+</div>
+
 <!-- ===== Toast ===== -->
+<!-- ===== Cookie Warning ===== -->
+<div class="cookie-warning hidden" id="cookieWarning">
+  ⚠️ 登录状态可能已过期，部分功能不可用
+  <button class="cookie-refresh-btn" onclick="refreshCookie()">刷新登录</button>
+  <button class="cookie-close-btn" onclick="document.getElementById('cookieWarning').classList.add('hidden')">✕</button>
+</div>
+
 <div class="toast-container" id="toastContainer"></div>
 
 <!-- ===== Cleanup Modal ===== -->
@@ -372,7 +493,7 @@ body {
   <div class="modal">
     <h3>清理低分歌曲</h3>
     <div class="modal-body">
-      清理 <input class="modal-input pulsing" id="cleanupThreshold" value="3" type="number" min="1" max="5" /> 分以下的歌曲
+      清理 <input class="modal-input pulsing" id="cleanupThreshold" value="3" type="number" min="1" max="6" /> 分及以下的歌曲
     </div>
     <div style="font-size:13px;color:var(--text-secondary);" id="cleanupCount"></div>
     <div class="modal-actions">
@@ -400,8 +521,13 @@ body {
 <div class="modal-overlay" id="sceneModal">
   <div class="modal">
     <h3>创建场景歌单</h3>
-    <div class="modal-body">
-      将在网易云创建 6 个场景歌单（运动·Workout、深夜·Late Night 等）。
+    <div class="modal-body" style="flex-direction:column;align-items:flex-start;gap:12px;">
+      <div>将在网易云创建 6 个场景歌单（运动·Workout、深夜·Late Night 等）。</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        仅收录
+        <input class="modal-input" id="sceneMinScore" value="1" type="number" min="1" max="10" style="width:48px;animation:none;" />
+        分及以上的歌曲
+      </div>
     </div>
     <div class="modal-actions">
       <button class="btn" id="sceneCancel">取消</button>
@@ -586,7 +712,19 @@ function formatDuration(s) {
 }
 
 // ========== Stats Tab ==========
-function renderStats() {
+async function renderStats() {
+  // 加载偏好总结
+  try {
+    const sr = await fetch('/api/summary');
+    const sd = await sr.json();
+    if (sd.ok && sd.text) {
+      document.getElementById('summaryText').textContent = sd.text;
+    } else {
+      document.getElementById('summaryText').textContent = '同步数据后自动生成音乐偏好总结';
+    }
+  } catch (e) { /* */ }
+
+
   const valid = results;
 
   // Donut chart
@@ -641,14 +779,15 @@ function renderStats() {
   const maxCount = Math.max(...Object.values(scoreDist), 1);
   document.getElementById('scoreBars').innerHTML = Object.entries(scoreDist).reverse().map(([score, count]) =>
     `<div class="score-bar-row">
-      <span class="score-bar-label">${score}分</span>
+      <span class="score-bar-label">${String(score).padStart(2,' ')}分</span>
       <div class="score-bar-fill" style="width:${(count/maxCount*100).toFixed(0)}%; background:${+score >=7 ? 'var(--score-high)' : +score >=4 ? 'var(--score-mid)' : 'var(--score-low)'}"></div>
       <span class="score-bar-count">${count} 首</span>
     </div>`
   ).join('');
 
+  const avg = valid.length > 0 ? (valid.reduce((s,r) => s+r.score, 0)/valid.length).toFixed(1) : null;
   document.getElementById('statsSummary').textContent =
-    `总计: ${valid.length} 首 | 均分: ${valid.length > 0 ? (valid.reduce((s,r) => s+r.score, 0)/valid.length).toFixed(1) : 'N/A'}`;
+    `总计: ${valid.length} 首` + (avg >= 7 ? ` | 均分: ${avg}` : '');
 }
 
 // ========== Score Ops Tab ==========
@@ -666,7 +805,7 @@ function renderOpsGroups() {
   document.getElementById('opsGroupsView').innerHTML = Object.entries(dist).reverse().map(([score, count]) => {
     const isOpen = openScoreGroup === parseInt(score);
     const songs = results.filter(s => s.score === parseInt(score));
-    const canDelete = parseInt(score) <= 5;
+    const canDelete = parseInt(score) <= 6;
 
     return `<div class="score-group ${isOpen ? 'open' : ''}">
       <div class="score-group-header" onclick="if(event.target.tagName!=='INPUT')toggleScoreGroup(${score})">
@@ -680,7 +819,8 @@ function renderOpsGroups() {
       </div>
       <div class="score-group-body">
         ${songs.map(s => `
-          <div class="ops-row">
+          <div class="ops-row" data-song-id="${s.id}">
+            <button class="ops-play-btn" data-id="${s.id}" onclick="togglePlay(${s.id});event.stopPropagation()" title="试听">▶</button>
             <input class="ops-checkbox ops-song-check" type="checkbox" data-id="${s.id}" data-score="${s.score}" onchange="updateOpsSelection()" />
             <span class="song-name">${esc(s.name || '?')}<span class="song-artist"> — ${esc(s.artist || '?')}</span></span>
             <select class="detail-score-select ops-score-edit" data-id="${s.id}" onchange="changeOpsScore(${s.id},this.value)" style="width:60px;margin-right:4px;">
@@ -718,7 +858,7 @@ async function changeOpsScore(id, newScore) {
   s.score = parseInt(newScore);
   await saveChange(id, { score: s.score });
   // If score crossed the 5/6 boundary, re-render
-  if ((oldScore <= 5) !== (s.score <= 5)) renderOpsGroups();
+  if ((oldScore <= 6) !== (s.score <= 6)) renderOpsGroups();
 }
 
 document.getElementById('opsCreateBtn').addEventListener('click', async function() {
@@ -750,39 +890,31 @@ document.getElementById('opsCreateBtn').addEventListener('click', async function
 
 let pendingDeleteIds = [];
 
-document.getElementById('opsDeleteBtn').addEventListener('click', () => {
+document.getElementById('opsDeleteBtn').addEventListener('click', async () => {
   const checked = document.querySelectorAll('.ops-song-check:checked');
   if (checked.length === 0) { showToast('请先勾选歌曲', 'error'); return; }
   const ids = Array.from(checked).map(cb => parseInt(cb.dataset.id));
-  const highScore = results.filter(s => ids.includes(s.id) && s.score > 5);
-  if (highScore.length > 0) { showToast(highScore.length + ' 首歌 ≥6 分，不能取消红心。仅 ≤5 分可操作。', 'error'); return; }
-  pendingDeleteIds = ids;
-  document.getElementById('deleteCount').textContent = ids.length;
-  document.getElementById('deleteModal').classList.add('show');
-});
-
-document.getElementById('deleteCancel').addEventListener('click', () => {
-  document.getElementById('deleteModal').classList.remove('show');
-});
-
-document.getElementById('deleteConfirm').addEventListener('click', async function() {
-  document.getElementById('deleteModal').classList.remove('show');
-  const ids = pendingDeleteIds;
-  if (ids.length === 0) return;
-  showProcessing('正在取消红心...');
+  const highScore = results.filter(s => ids.includes(s.id) && s.score > 6);
+  if (highScore.length > 0) { showToast(highScore.length + ' 首歌 ≥7 分，不能取消红心。仅 ≤6 分可操作。', 'error'); return; }
+  showProcessing('正在取消 ' + ids.length + ' 首红心...');
   try {
     const res = await fetch('/api/delete-songs', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ songIds: ids })
     });
+    const data = await res.json();
     hideProcessing();
-    if (res.ok) {
+    if (res.ok && data.ok) {
       results = results.filter(s => !ids.includes(s.id));
       renderAll();
       showToast('已取消 ' + ids.length + ' 首红心');
+    } else {
+      showToast('操作失败: ' + (data.error || '服务器错误'), 'error');
     }
-  } catch (e) { hideProcessing(); showToast('操作失败（请确认服务端已启动: npm run serve）', 'error'); }
-  pendingDeleteIds = [];
+  } catch (e) {
+    hideProcessing();
+    showToast('网络错误，请确认服务器已启动 (npm run serve)', 'error');
+  }
 });
 
 async function deleteOneSong(id) {
@@ -808,11 +940,12 @@ document.getElementById('cleanupThreshold').addEventListener('focus', function()
 function updateCleanupCount() {
   const t = parseInt(document.getElementById('cleanupThreshold').value) || 3;
   document.getElementById('cleanupCount').textContent =
-    '⚠️ 此操作不可逆。共 ' + results.filter(s => s.score < t).length + ' 首将从「我喜欢的音乐」中取消红心';
+    '⚠️ 此操作不可逆。共 ' + results.filter(s => s.score <= t).length + ' 首将从「我喜欢的音乐」中取消红心';
 }
 document.getElementById('cleanupConfirm').addEventListener('click', async function() {
   const t = parseInt(document.getElementById('cleanupThreshold').value) || 3;
-  const ids = results.filter(s => s.score < t).map(s => s.id);
+  const ids = results.filter(s => s.score <= t).map(s => s.id);
+  console.log('[cleanup] 清理 ≤' + t + '分, 共 ' + ids.length + ' 首');
   if (ids.length === 0) { showToast('没有符合条件的歌曲', 'error'); return; }
   document.getElementById('cleanupModal').classList.remove('show');
   showProcessing('正在清理中...');
@@ -821,14 +954,177 @@ document.getElementById('cleanupConfirm').addEventListener('click', async functi
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ songIds: ids })
     });
+    const data = await res.json();
+    console.log('[cleanup] 服务器响应:', res.status, data);
     hideProcessing();
-    if (res.ok) {
+    if (res.ok && data.ok) {
       results = results.filter(s => !ids.includes(s.id));
       renderAll();
       showToast('已取消 ' + ids.length + ' 首红心');
+    } else {
+      showToast('操作失败: ' + (data.error || '服务器错误'), 'error');
     }
-  } catch (e) { hideProcessing(); showToast('操作失败', 'error'); }
+  } catch (e) {
+    console.error('[cleanup] 异常:', e);
+    hideProcessing();
+    showToast('网络错误，请确认服务器已启动', 'error');
+  }
 });
+
+// ========== Audio Playback ==========
+
+let currentPlayingId = null;
+let currentPlayingName = '';
+const audioEl = document.getElementById('audioPlayer');
+
+async function togglePlay(songId) {
+  if (currentPlayingId === songId && !audioEl.paused) {
+    audioEl.pause(); updatePlayBtn(songId, false); currentPlayingId = null; hideMiniPlayer(); return;
+  }
+  if (currentPlayingId) updatePlayBtn(currentPlayingId, false);
+  updatePlayBtn(songId, true, true); currentPlayingId = songId;
+
+  // 找到歌曲信息用于迷你播放器
+  const song = results.find(s => s.id === songId);
+  currentPlayingName = song ? (song.name + ' — ' + song.artist) : '加载中…';
+  showMiniPlayer(currentPlayingName, true);
+
+  try {
+    const res = await fetch('/api/song-url?id=' + songId);
+    const data = await res.json();
+    if (data.ok && data.url) {
+      audioEl.pause();
+      audioEl.removeAttribute('src');
+      audioEl.load();
+      audioEl.src = data.url;
+      audioEl.load();
+      await audioEl.play().catch(() => {});
+      updatePlayBtn(songId, true);
+      updateMiniInfo(currentPlayingName, false);
+      document.querySelectorAll('.ops-row.playing').forEach(r => r.classList.remove('playing'));
+      const row = document.querySelector('.ops-row[data-song-id="' + songId + '"]');
+      if (row) row.classList.add('playing');
+    } else {
+      showToast(data.msg || '无法获取播放链接', 'error');
+      updatePlayBtn(songId, false); currentPlayingId = null; hideMiniPlayer();
+    }
+  } catch (e) {
+    showToast('获取播放链接失败', 'error');
+    updatePlayBtn(songId, false); currentPlayingId = null; hideMiniPlayer();
+  }
+}
+
+function updatePlayBtn(songId, playing, loading) {
+  const btn = document.querySelector('.ops-play-btn[data-id="' + songId + '"]');
+  if (!btn) return;
+  btn.classList.remove('playing', 'loading');
+  if (loading) { btn.classList.add('loading'); }
+  else if (playing) { btn.classList.add('playing'); }
+  else { btn.classList.remove('playing', 'loading'); }
+}
+
+// ===== Mini Player =====
+
+function showMiniPlayer(text, loading) {
+  document.getElementById('miniPlayer').classList.remove('hidden');
+  document.getElementById('miniSongInfo').textContent = text;
+  document.getElementById('miniProgress').style.width = '0%';
+  document.getElementById('miniCurrent').textContent = '0:00';
+  if (loading) document.getElementById('miniTotal').textContent = '加载中…';
+}
+
+function updateMiniInfo(text, done) {
+  document.getElementById('miniSongInfo').textContent = text;
+}
+
+function hideMiniPlayer() {
+  document.getElementById('miniPlayer').classList.add('hidden');
+  document.getElementById('miniProgress').style.width = '0%';
+}
+
+// 进度条拖拽跳转
+let seeking = false;
+
+function seekStart(e) {
+  seeking = true; seekMove(e);
+}
+function seekMove(e) {
+  if (!seeking) return;
+  e.preventDefault();
+  const bar = document.getElementById('miniProgressBar');
+  const rect = bar.getBoundingClientRect();
+  const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+  const pct = Math.max(0, Math.min(100, x / rect.width * 100));
+  document.getElementById('miniProgress').style.width = pct + '%';
+}
+function seekEnd(e) {
+  if (!seeking) return;
+  seeking = false;
+  const bar = document.getElementById('miniProgressBar');
+  const rect = bar.getBoundingClientRect();
+  const x = (e.changedTouches ? e.changedTouches[0].clientX : e.clientX) - rect.left;
+  const pct = Math.max(0, Math.min(100, x / rect.width * 100));
+  if (audioEl.duration) audioEl.currentTime = audioEl.duration * pct / 100;
+}
+// 全局释放
+document.addEventListener('mouseup', () => { if (seeking) seekEnd(); });
+document.addEventListener('touchend', () => { if (seeking) seekEnd(); });
+
+// 进度更新
+audioEl.addEventListener('timeupdate', () => {
+  if (!seeking && audioEl.duration) {
+    const pct = (audioEl.currentTime / audioEl.duration * 100).toFixed(0);
+    document.getElementById('miniProgress').style.width = pct + '%';
+    document.getElementById('miniCurrent').textContent = fmtTime(audioEl.currentTime);
+  }
+});
+
+audioEl.addEventListener('loadedmetadata', () => {
+  document.getElementById('miniTotal').textContent = fmtTime(audioEl.duration);
+});
+
+function fmtTime(s) {
+  if (!s || !isFinite(s)) return '0:00';
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return m + ':' + String(sec).padStart(2, '0');
+}
+
+audioEl.addEventListener('ended', () => {
+  if (currentPlayingId) { updatePlayBtn(currentPlayingId, false); currentPlayingId = null; }
+  document.querySelectorAll('.ops-row.playing').forEach(r => r.classList.remove('playing'));
+  hideMiniPlayer();
+});
+
+audioEl.addEventListener('pause', () => { if (currentPlayingId) updatePlayBtn(currentPlayingId, false); });
+audioEl.addEventListener('play', () => { if (currentPlayingId) updatePlayBtn(currentPlayingId, true); });
+
+// ========== Cookie 健康检查（每 10 分钟）==========
+
+async function checkCookieHealth() {
+  try {
+    const res = await fetch('/api/user-info');
+    const info = await res.json();
+    if (!info.loggedIn) {
+      document.getElementById('cookieWarning').classList.remove('hidden');
+    }
+  } catch (e) { /* */ }
+}
+
+async function refreshCookie() {
+  try {
+    const res = await fetch('/api/refresh-login', { method: 'POST' });
+    const data = await res.json();
+    if (data.ok) {
+      document.getElementById('cookieWarning').classList.add('hidden');
+      showToast('登录状态已刷新');
+    } else {
+      showToast(data.msg || '刷新失败，请退出后重新扫码登录', 'error');
+    }
+  } catch (e) { showToast('刷新失败', 'error'); }
+}
+
+setInterval(checkCookieHealth, 10 * 60 * 1000); // 每 10 分钟检查一次
+checkCookieHealth(); // 启动时立即检查一次
 
 // ========== Scene Create ==========
 
@@ -840,11 +1136,12 @@ document.getElementById('sceneCancel').addEventListener('click', () => {
 });
 document.getElementById('sceneConfirm').addEventListener('click', async function() {
   document.getElementById('sceneModal').classList.remove('show');
-  showProcessing('正在创建场景歌单...');
+  const minScore = parseInt(document.getElementById('sceneMinScore').value) || 1;
+  showProcessing('正在创建场景歌单（≥' + minScore + '分）...');
   try {
     const res = await fetch('/api/create-playlists', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ custom: [] })
+      body: JSON.stringify({ custom: [], minScore })
     });
     const data = await res.json();
     hideProcessing();
@@ -893,17 +1190,190 @@ function renderAll() {
   renderOpsGroups();
 }
 
+// ========== 登录 ==========
+
+let qrKey = null;
+let qrPollTimer = null;
+
+async function checkLogin() {
+  try {
+    const res = await fetch('/api/user-info');
+    const info = await res.json();
+    if (info.loggedIn) {
+      document.getElementById('headerNickname').textContent = info.nickname || ('UID:' + info.uid);
+      document.getElementById('headerUser').classList.remove('hidden');
+      return true;
+    }
+  } catch (e) { /* */ }
+  return false;
+}
+
+async function startLogin() {
+  stopQrPoll();
+  qrKey = null;
+  document.getElementById('loginStatus').textContent = '正在获取二维码…';
+  document.getElementById('loginStatus').className = 'login-status';
+  try {
+    const t = Date.now();
+    const keyRes = await fetch('/api/qr-key?t=' + t);
+    const keyData = await keyRes.json();
+    qrKey = keyData.data?.unikey || keyData.unikey;
+    if (!qrKey) { document.getElementById('loginStatus').textContent = '获取二维码失败'; return; }
+
+    const qrRes = await fetch('/api/qr-create?key=' + qrKey + '&t=' + t);
+    const qrData = await qrRes.json();
+    const qrimg = qrData.data?.qrimg || qrData.qrimg;
+    if (qrimg) {
+      document.getElementById('loginQrImg').src = qrimg;
+      document.getElementById('loginQrExpired').classList.add('hidden');
+      document.getElementById('loginStatus').textContent = '请使用网易云 App 扫码登录';
+      document.getElementById('loginStatus').className = 'login-status';
+      startQrPoll();
+    }
+  } catch (e) {
+    document.getElementById('loginStatus').textContent = '连接中…';
+    setTimeout(startLogin, 3000);
+  }
+}
+
+function startQrPoll() {
+  stopQrPoll();
+  qrPollTimer = setInterval(async () => {
+    try {
+      const res = await fetch('/api/qr-check?key=' + qrKey + '&t=' + Date.now());
+      const data = await res.json();
+      const code = data.code || data.data?.code;
+      // 800=过期 801=等待扫码 802=已扫码待确认 803=成功(含cookie)
+      if (code === 803) {
+        stopQrPoll();
+        const cookie = data.cookie || data.data?.cookie || '';
+        if (cookie && cookie.includes('MUSIC_U')) {
+          document.getElementById('loginStatus').textContent = '登录成功';
+          document.getElementById('loginStatus').className = 'login-status success';
+          await checkLogin();
+          document.getElementById('loginPage').classList.add('hide');
+          setTimeout(() => {
+            document.getElementById('main').classList.remove('hidden');
+            document.getElementById('tabs').classList.remove('hidden');
+            initMain();
+          }, 400);
+        }
+      } else if (code === 800) {
+        document.getElementById('loginQrExpired').classList.remove('hidden');
+        stopQrPoll();
+      }
+    } catch (e) { /* */ }
+  }, 2000);
+}
+
+function stopQrPoll() {
+  if (qrPollTimer) { clearInterval(qrPollTimer); qrPollTimer = null; }
+}
+
+function refreshQR() {
+  stopQrPoll();
+  document.getElementById('loginQrExpired').classList.add('hidden');
+  document.getElementById('loginStatus').textContent = '正在获取二维码…';
+  document.getElementById('loginStatus').className = 'login-status';
+  startLogin();
+}
+
+document.getElementById('headerLogout').addEventListener('click', async () => {
+  if (!confirm('确定退出登录？')) return;
+  await fetch('/api/logout', { method: 'POST' });
+  stopQrPoll();
+  location.reload();
+});
+
 // ========== Init ==========
 
 async function init() {
+  const loggedIn = await checkLogin();
+  if (loggedIn) {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('main').classList.remove('hidden');
+    document.getElementById('tabs').classList.remove('hidden');
+    initMain();
+  } else {
+    document.getElementById('main').classList.add('hidden');
+    document.getElementById('tabs').classList.add('hidden');
+    startLogin();
+  }
+}
+
+async function initMain() {
   try {
     const res = await fetch('/api/results');
     results = await res.json();
   } catch (e) {
     results = [];
-    document.getElementById('sceneSongList').innerHTML = '<div class="detail-placeholder" style="padding:20px;">无法加载数据，请确认服务端正在运行<br><br>运行 npm run serve</div>';
+  }
+
+  if (!results || results.length === 0) {
+    // 没有数据，全屏居中引导
+    document.getElementById('main').innerHTML = `
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+        <div style="font-size:48px;">🎵</div>
+        <div style="font-size:16px;color:var(--text-secondary);">还没有歌曲数据，请先同步</div>
+        <button class="btn btn-primary" id="syncDataBtn" style="font-size:15px;padding:10px 28px;">🔄 同步数据（拉取 + LLM 分类）</button>
+        <div id="syncProgress" style="font-size:13px;color:var(--text-secondary);"></div>
+      </div>`;
+    document.getElementById('syncDataBtn').addEventListener('click', startSync);
+    return;
   }
   renderAll();
+}
+
+function fmtDurationSec(totalSec) {
+  const m = Math.floor(totalSec / 60);
+  const s = Math.round(totalSec % 60);
+  return m + '分' + String(s).padStart(2,'0') + '秒';
+}
+
+async function startSync() {
+  const btn = document.getElementById('syncDataBtn');
+  const prog = document.getElementById('syncProgress');
+  btn.disabled = true;
+
+  prog.textContent = '正在拉取歌曲...';
+  try {
+    const r1 = await fetch('/api/refetch', { method: 'POST' });
+    const d1 = await r1.json();
+    if (!d1.ok) { prog.textContent = '拉取失败: ' + (d1.error || ''); btn.disabled = false; return; }
+
+    const estSec = Math.ceil(d1.count / 50) * 7.5;
+    prog.textContent = `已拉取 ${d1.count} 首，预计 ${fmtDurationSec(estSec)}`;
+
+    const key = prompt('请输入 DeepSeek API Key:');
+    if (!key) { prog.textContent = '已取消（需要 API Key）'; btn.disabled = false; return; }
+
+    // 计时器
+    const startTime = Date.now();
+    const timer = setInterval(() => {
+      const elapsed = (Date.now() - startTime) / 1000;
+      prog.textContent = `LLM 分类中… 已运行 ${fmtDurationSec(elapsed)} / 预计 ${fmtDurationSec(estSec)}`;
+    }, 1000);
+
+    const r2 = await fetch('/api/reclassify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deepseekApiKey: key })
+    });
+    clearInterval(timer);
+
+    const d2 = await r2.json();
+    const totalTime = (Date.now() - startTime) / 1000;
+    if (d2.ok) {
+      prog.textContent = `分类完成！总用时 ${fmtDurationSec(totalTime)}，正在刷新...`;
+      setTimeout(() => location.reload(), 500);
+    } else {
+      prog.textContent = '分类失败: ' + (d2.error || '');
+      btn.disabled = false;
+    }
+  } catch (e) {
+    prog.textContent = '网络错误，请确认服务端已启动';
+    btn.disabled = false;
+  }
 }
 
 init();

@@ -44,11 +44,9 @@ function ask(question) {
 
     // 预测耗时
     const batches = Math.ceil(valid.length / LLM.batchSize);
-    // 基于 76 批实测数据：每批 7.5s ± 1.0s
     const estSeconds = Math.round(batches * 7.5);
-    const estMin = Math.floor(estSeconds / 60);
-    const estSec = estSeconds % 60;
-    log(`预计 ${batches} 批，约 ${estMin} 分 ${estSec} 秒`);
+    const fmt = (s) => Math.floor(s/60) + '分' + String(Math.round(s%60)).padStart(2,'0') + '秒';
+    log(`预计约 ${fmt(estSeconds)}`);
 
     // 3. API Key
     const apiKey = await ask("DeepSeek API Key (输入后回车): ");
@@ -57,9 +55,18 @@ function ask(question) {
       process.exit(1);
     }
 
-    // 4. 分类
+    // 4. 分类（带计时）
+    const startTime = Date.now();
+    const timer = setInterval(() => {
+      process.stdout.write(`\r    LLM 运行中… ${fmt((Date.now()-startTime)/1000)} / 预计 ${fmt(estSeconds)}`);
+    }, 1000);
+
     const classifier = new DeepSeekProvider(apiKey);
     const results = await classifier.classify(valid);
+
+    clearInterval(timer);
+    process.stdout.write('\r' + ' '.repeat(60) + '\r'); // 清除计时行
+    log(`LLM 耗时: ${fmt((Date.now() - startTime) / 1000)}`);
 
     // 5. 合并小众歌单
     const nicheResults = niche.map((s) => ({
